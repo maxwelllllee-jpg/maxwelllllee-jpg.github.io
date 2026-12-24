@@ -60,7 +60,20 @@ function frame(now){let dt=Math.min(.033,(now-last)/1000);last=now;
  x.font='700 14px system-ui';x.fillStyle='rgba(0,0,0,.55)';x.fillText('下一个',W-58,42);
  x.save();x.beginPath();x.arc(W-30,36,17,0,7);x.clip();x.drawImage(imgs[next],W-47,19,34,34);x.restore();
  x.beginPath();x.arc(W-30,36,17,0,7);x.lineWidth=2.5;x.strokeStyle='#1a1a1a';x.stroke();
- for(const [tx,label,n] of [[16,'摇一摇',shakes],[112,'敲掉',hammers]]){x.fillStyle=label==='敲掉'&&hammerMode?'#ff6b6b':'#fff';x.strokeStyle='#1a1a1a';x.lineWidth=3;x.beginPath();x.roundRect(tx,82,86,34,17);x.fill();x.stroke();x.fillStyle=label==='敲掉'&&hammerMode?'#fff':'#1a1a1a';x.font='800 15px system-ui';x.textAlign='center';x.fillText(label+' ×'+n,tx+43,104)}
+ for(const [ty,kind,n] of [[196,'shake',shakes],[268,'hammer',hammers]]){
+  x.save();x.globalAlpha=.92;x.fillStyle=kind==='hammer'&&hammerMode?'#ff6b6b':'#fff';x.strokeStyle='#1a1a1a';x.lineWidth=3;
+  x.beginPath();x.arc(W-40,ty,27,0,7);x.fill();x.stroke();x.globalAlpha=1;
+  x.strokeStyle=kind==='hammer'&&hammerMode?'#fff':'#1a1a1a';x.fillStyle=x.strokeStyle;x.lineWidth=3.4;x.lineCap='round';
+  if(kind==='shake'){x.beginPath();x.arc(W-40,ty,11,.6,4.4);x.stroke();
+   x.beginPath();x.moveTo(W-40+13,ty-9);x.lineTo(W-40+16,ty-16);x.lineTo(W-40+7,ty-15);x.closePath();x.fill();
+   x.beginPath();x.arc(W-40,ty,11,3.7,7.5);x.stroke();
+   x.beginPath();x.moveTo(W-40-13,ty+9);x.lineTo(W-40-16,ty+16);x.lineTo(W-40-7,ty+15);x.closePath();x.fill()}
+  else{x.save();x.translate(W-40,ty);x.rotate(-.7);
+   x.beginPath();x.roundRect(-15,-15,24,11,3);x.fill();
+   x.beginPath();x.roundRect(6,-13,9,7,2);x.fill();
+   x.beginPath();x.roundRect(-6,-4,7,22,3);x.fill();x.restore()}
+  x.fillStyle='#ff3b30';x.beginPath();x.arc(W-20,ty-20,11,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke();
+  x.fillStyle='#fff';x.font='900 13px system-ui';x.textAlign='center';x.fillText(n,W-20,ty-15.5);x.restore()}
  if(hammerMode){x.fillStyle='#ff3b30';x.font='800 15px system-ui';x.textAlign='right';x.fillText('点一个亮亮敲掉',W-16,104)}
  if(!over){drawBall({x:aimX,y:TOP-40,lv:cur})}
  for(const b of balls)drawBall(b);
@@ -77,8 +90,8 @@ function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r
 function setAim(px){aimX=Math.max(R[cur]+8,Math.min(W-R[cur]-8,px))}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);
  if(over){if(p.x>W/2-92&&p.x<W/2+92&&p.y>H/2+44&&p.y<H/2+102){balls=[];score=0;over=false;won=false;overT=0;shakes=3;hammers=3;hammerMode=false;cur=rand();next=rand()}return}
- if(p.y>82&&p.y<116&&p.x>16&&p.x<102){if(shakes>0){shakes--;for(const b of balls){b.vx+=(Math.random()*2-1)*300;b.vy-=200+Math.random()*180}trauma=Math.min(1,trauma+.5);beep(140,.18,'square',.1)}return}
- if(p.y>82&&p.y<116&&p.x>112&&p.x<198){if(hammers>0)hammerMode=!hammerMode;return}
+ if(Math.hypot(p.x-(W-40),p.y-196)<30){if(shakes>0){shakes--;for(const b of balls){b.vx+=(Math.random()*2-1)*300;b.vy-=200+Math.random()*180}trauma=Math.min(1,trauma+.5);beep(140,.18,'square',.1)}return}
+ if(Math.hypot(p.x-(W-40),p.y-268)<30){if(hammers>0)hammerMode=!hammerMode;return}
  if(hammerMode){let bi=-1,bd=1e9;balls.forEach((b,i)=>{const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<R[b.lv]+16&&d<bd){bd=d;bi=i}});
   if(bi>=0){const b=balls[bi];burst(b.x,b.y,24);beep(180,.14,'square',.14);balls.splice(bi,1);hammers--;hammerMode=false}return}
  aiming=true;setAim(p.x);try{cv.setPointerCapture(e.pointerId)}catch(err){}});
