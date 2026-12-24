@@ -103,6 +103,8 @@ function frame(now){let dt=Math.min(.033,(now-last)/1000);last=now;
  x.restore();requestAnimationFrame(frame)}
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function setAim(px){aimX=Math.max(LEFT+R[cur],Math.min(RIGHT-R[cur],px))}
+document.addEventListener('WeixinJSBridgeReady',()=>{try{WeixinJSBridge.invoke('getNetworkType',{},()=>unlockAudio())}catch(e){unlockAudio()}},false);
+document.addEventListener('touchstart',()=>unlockAudio(),{passive:true});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();const p=pos(e);
  if(over){if(p.x>W/2-92&&p.x<W/2+92&&p.y>H/2+44&&p.y<H/2+102){balls=[];score=0;over=false;won=false;overT=0;shakes=3;hammers=3;hammerMode=false;cur=rand();next=rand()}return}
  if(Math.hypot(p.x-(W-36),p.y-196)<30){if(shakes>0){shakes--;for(const b of balls){b.vx+=(Math.random()*2-1)*300;b.vy-=200+Math.random()*180}trauma=Math.min(1,trauma+.5);beep(140,.18,'square',.1)}return}
